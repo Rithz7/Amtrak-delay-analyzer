@@ -105,6 +105,25 @@ crontab -r
 
 ---
 
+## Clean re-collection (v2)
+
+The original cron scraper logged every stop again every 15 minutes, so the 2.3M rows are
+mostly repeats of the same stop, and the original 80/20 random split put copies of test
+stops in the training set. v2 fixes the data and the evaluation:
+
+- `collector/collect_stops.py` writes **one row per completed stop** (keyed by train run and
+  station) to `data/stops/YYYY-MM-DD.csv`. Standard library only; re-running is idempotent.
+- `.github/workflows/collect-stops.yml` runs it every 30 minutes on GitHub Actions and
+  commits new stops.
+- `analysis/eval_time_split.py` trains on earlier train runs and tests on the latest 20%,
+  using only features known from the timetable before departure, and reports baselines
+  (training mean, route+station historical mean) next to Random Forest and HistGradientBoosting.
+
+```bash
+pip install pandas scikit-learn
+python analysis/eval_time_split.py data/stops analysis/results
+```
+
 ## Key Findings
 
 - **ANOVA** confirms statistically significant delay differences across routes (p < 0.001)

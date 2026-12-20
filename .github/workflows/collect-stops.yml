@@ -1,0 +1,37 @@
+name: Collect Amtrak stops
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # every 30 min; departed stops stay in the API until the run ends
+  workflow_dispatch:
+  pull_request:
+    paths: ["collector/**", ".github/workflows/collect-stops.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-stops
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dry run (pull requests only)
+        if: github.event_name == 'pull_request'
+        run: python collector/collect_stops.py --dry-run
+      - name: Collect and commit
+        if: github.event_name != 'pull_request'
+        run: |
+          python collector/collect_stops.py --out data/stops
+          git add data/stops
+          if git diff --cached --quiet; then echo "no new stops"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898699+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "data: collect stops $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
