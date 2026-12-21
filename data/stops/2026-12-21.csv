@@ -1,0 +1,2 @@
+run_id,train_id,train_num,route_name,origin,destination,run_start_sched,stop_index,n_stops,station_code,station_name,station_tz,sch_arr,act_arr,sch_dep,act_dep,delay_arr_min,delay_dep_min,first_seen_utc
+2224-20@2026-12-21T00:00,2224-20,2224,Acela,Washington Union,New York Penn,2026-12-20T19:00:00-05:00,1,6,WAS,Washington Union,America/New_York,2026-12-20T19:00:00-05:00,2026-12-20T19:00:00-05:00,2026-12-20T19:00:00-05:00,2026-12-20T19:00:00-05:00,0.0,0.0,2026-12-21T00:20:32+00:00
