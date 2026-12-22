@@ -19,7 +19,8 @@ permissions:
   actions: write
 
 concurrency:
-  group: collect-stops
+  # PR dry runs get their own group so they never wait behind, or replace, the chain
+  group: collect-stops-${{ github.event_name == 'pull_request' && github.ref || 'chain' }}
   cancel-in-progress: false
 
 jobs:
